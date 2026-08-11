@@ -2,3 +2,5 @@ node_modules/
 .env
 .env-before-deployment
 *.log
+master_gym_backup.sql
+schema.sql.bak
