@@ -4,3 +4,5 @@ node_modules/
 *.log
 master_gym_backup.sql
 schema.sql.bak
+
+master-gym-production-backup.sql
