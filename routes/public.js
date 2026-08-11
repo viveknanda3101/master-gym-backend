@@ -103,14 +103,32 @@ router.post('/contact', async (req, res) => {
 router.post('/membership-signup', async (req, res) => {
   const { fullName, phone, email, planName } = req.body || {};
 
-  if (!isNonEmptyString(fullName, 150)) return res.status(400).json({ error: 'Full name is required.' });
-  if (!PHONE_RE.test(phone || '')) return res.status(400).json({ error: 'A valid phone number is required.' });
-  if (email && !EMAIL_RE.test(email)) return res.status(400).json({ error: 'Email looks invalid.' });
-  if (!isNonEmptyString(planName, 80)) return res.status(400).json({ error: 'Plan name is required.' });
+  const cleanName = typeof fullName === 'string' ? fullName.trim() : '';
+  const cleanPhone = typeof phone === 'string' ? phone.trim() : '';
+  const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const cleanPlan = typeof planName === 'string' ? planName.trim() : '';
+
+  if (!/^[A-Za-z][A-Za-z .'-]{2,148}$/.test(cleanName)) {
+    return res.status(400).json({ error: 'Please enter a valid full name.' });
+  }
+
+  if (!/^[6-9][0-9]{9}$/.test(cleanPhone)) {
+    return res.status(400).json({ error: 'Please enter a valid 10-digit Indian mobile number.' });
+  }
+
+  if (!cleanEmail || !EMAIL_RE.test(cleanEmail)) {
+    return res.status(400).json({ error: 'Please enter a valid email address.' });
+  }
+
+  const allowedPlans = new Set(['Basic', 'Pro', 'Elite', 'Premium']);
+
+  if (!allowedPlans.has(cleanPlan)) {
+    return res.status(400).json({ error: 'Please select a valid membership plan.' });
+  }
 
   await pool.query(
     'INSERT INTO membership_signups (full_name, phone, email, plan_name) VALUES (?, ?, ?, ?)',
-    [fullName.trim(), phone.trim(), email ? email.trim() : null, planName.trim()]
+    [cleanName, cleanPhone, cleanEmail, cleanPlan]
   );
 
   res.status(201).json({ ok: true });
